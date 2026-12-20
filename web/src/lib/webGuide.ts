@@ -10,7 +10,9 @@ export interface GuideShot {
   alt: string;
   /** 그림 아래 짧은 설명 */
   caption: string;
-  /** 그림 높이(폭 600px 기준). 빈 공간을 줄여서 그림마다 다르다 */
+  /** 그림 폭. 앱 화면은 600px이라 생략하고, 다른 사이트 캡처처럼 크기가 다를 때만 적는다(원래 크기까지 보여 줌) */
+  width?: number;
+  /** 그림 높이(px). 앱 화면은 빈 공간을 줄여서 그림마다 다르다 */
   height: number;
   /** 다크 모드로 찍은 화면 */
   dark?: boolean;
@@ -27,12 +29,17 @@ export interface GuideTopic {
   /** 주로 누가 하는 일인지 */
   who?: "파티장" | "파티원";
   lead: string;
-  /** 차례대로 하는 일 (번호 목록) */
-  steps?: string[];
+  /** 차례대로 하는 일 (번호 목록). 그 단계의 화면이 있으면 단계 아래에 붙인다 */
+  steps?: (string | GuideStep)[];
   /** 알아 둘 점 (점 목록) */
   notes?: string[];
   links?: GuideLink[];
   shots: GuideShot[];
+}
+
+export interface GuideStep {
+  text: string;
+  shot: GuideShot;
 }
 
 export interface GuideChapter {
@@ -45,6 +52,15 @@ export interface GuideChapter {
 export const SHOT_WIDTH = 600;
 
 export const guideImage = (file: string) => `/guide-images/${file}`;
+
+/** 단계 하나를 글과 (있으면) 그림으로 */
+export const stepParts = (step: string | GuideStep): { text: string; shot?: GuideShot } => (typeof step === "string" ? { text: step } : step);
+
+/** 주제의 모든 그림: 옆에 붙는 화면과 단계 아래 화면 */
+export const topicShots = (topic: GuideTopic): GuideShot[] => [
+  ...topic.shots,
+  ...(topic.steps ?? []).flatMap((step) => stepParts(step).shot ?? []),
+];
 
 /** 로그인 없이 공개 사용 가이드를 보여 줄 주소인가 */
 export const isPublicGuidePath = (pathname: string) => pathname === "/guide" || pathname.startsWith("/guide/");
@@ -94,19 +110,46 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
       },
       {
         id: "api-key",
-        title: "NEXON Open API Key 등록",
-        lead: "캐릭터 정보와 보스 클리어 여부를 가져오려면 본인의 메이플스토리 API Key가 필요합니다.",
+        title: "NEXON Open API Key 발급과 등록",
+        lead: "캐릭터 정보와 보스 클리어 여부를 가져오려면 본인의 메이플스토리 API Key가 필요합니다. NEXON Open API 사이트에서 애플리케이션을 하나 등록하면 키가 나옵니다. 처음 한 번만 하면 됩니다.",
         steps: [
-          "openapi.nexon.com에 로그인해 메이플스토리 API Key를 발급받습니다.",
-          "키를 붙여 넣고 \"등록하고 캐릭터 불러오기\"를 누릅니다.",
+          "openapi.nexon.com에 접속해 오른쪽 위 \"로그인\"을 누르고, 캐릭터가 있는 넥슨 계정으로 로그인합니다.",
+          {
+            text: "위 메뉴의 \"마이 페이지\"에서 \"애플리케이션 등록\"을 누릅니다.",
+            shot: { file: "nexon-menu.webp", width: 530, height: 200, alt: "NEXON Open API 사이트의 마이 페이지 메뉴. 애플리케이션 등록 항목에 표시", caption: "마이 페이지 → 애플리케이션 등록" },
+          },
+          {
+            text: "이용약관을 끝까지 읽고 동의한 뒤, 게임은 \"메이플스토리\", 단계는 \"개발 단계\"를 고르고 서비스명에 \"보스 플래너\"를 넣어 등록합니다.",
+            shot: {
+              file: "nexon-register.webp",
+              width: 744,
+              height: 827,
+              alt: "약관 동의 체크, 게임 메이플스토리, 개발 단계, 서비스명 보스 플래너를 넣은 애플리케이션 등록 양식",
+              caption: "약관 동의, 메이플스토리, 개발 단계, 보스 플래너",
+            },
+          },
+          {
+            text: "등록하면 내 애플리케이션 목록에 \"보스 플래너\"가 생깁니다. 서비스명 \"보스 플래너\"를 누릅니다.",
+            shot: { file: "nexon-apps.webp", width: 772, height: 168, alt: "내 애플리케이션 목록. 서비스명 보스 플래너에 표시", caption: "내 애플리케이션 목록" },
+          },
+          {
+            text: "애플리케이션 상세의 API Key 정보에서 \"첫번째 API Key\" 옆 복사 버튼을 눌러 키를 복사합니다.",
+            shot: { file: "nexon-key.webp", width: 801, height: 347, alt: "애플리케이션 상세의 API Key 정보. 첫번째 API Key에 표시하고 키 값은 가림", caption: "첫번째 API Key 복사 (키 값은 가렸습니다)" },
+          },
+          {
+            text: "앱의 \"NEXON Open API Key 등록\" 화면에 키를 붙여 넣고 \"등록하고 캐릭터 불러오기\"를 누릅니다.",
+            shot: { file: "api-key.webp", height: 578, alt: "API Key 입력란과 등록하고 캐릭터 불러오기 버튼이 있는 앱 화면", caption: "앱에 키를 붙여 넣고 등록" },
+          },
         ],
         notes: [
-          "키는 서버에만 저장되고, 이 기기나 다른 파티원에게는 보이지 않습니다.",
+          "약관은 끝까지 내려 읽어야 동의 칸을 누를 수 있습니다.",
+          "서비스명은 나중에 바꿀 수 있습니다. 애플리케이션은 게임마다 3개까지 등록할 수 있고, 메이플스토리 애플리케이션을 이미 만들어 둔 적이 있으면 그 키를 그대로 써도 됩니다.",
+          "키는 서버에만 저장되고, 이 기기나 다른 파티원에게는 보이지 않습니다. 키는 다른 사람에게 보여 주지 마세요.",
           "캐릭터 정보는 본인 계정 것만 볼 수 있어서 파티원마다 자기 키를 등록합니다.",
           "키를 새로 발급받았으면 설정 탭의 \"API Key 다시 등록\"으로 바꿉니다.",
         ],
-        links: [{ label: "NEXON Open API 열기", href: "https://openapi.nexon.com/" }],
-        shots: [{ file: "api-key.webp", height: 578, alt: "API Key 입력란과 등록하고 캐릭터 불러오기 버튼이 있는 화면", caption: "발급받은 키를 붙여 넣고 등록합니다." }],
+        links: [{ label: "NEXON Open API 열기", href: "https://openapi.nexon.com/ko/" }],
+        shots: [],
       },
       {
         id: "character-select",
