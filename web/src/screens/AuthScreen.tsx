@@ -1,4 +1,5 @@
 import { type FormEvent, useState } from "react";
+import { Link } from "react-router-dom";
 import * as api from "../data/api";
 import { useToast } from "../ui/common";
 
@@ -86,6 +87,9 @@ export function AuthScreen() {
           비밀번호를 잊으셨나요?
         </button>
       )}
+      <Link className="btn-text" to="/guide">
+        사용 가이드 보기
+      </Link>
     </form>
   );
 }

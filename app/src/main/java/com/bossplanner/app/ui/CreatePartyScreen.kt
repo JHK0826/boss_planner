@@ -200,7 +200,7 @@ fun CreatePartyScreen(
             }
         }
         Text(
-            "보스 하나에 ${loaded.minutesPerBoss}분으로 계산합니다. 시간표는 30분 단위라 추천 시간은 정각이나 30분에 시작합니다.",
+            "보스 하나에 ${loaded.minutesPerBoss}분으로 계산합니다. 추천 시간은 정각이나 30분에 시작하고, 다른 레이드 바로 앞뒤에 붙일 때만 그 시각(예: 21:20)에 맞춥니다.",
             style = MaterialTheme.typography.bodySmall,
         )
 
