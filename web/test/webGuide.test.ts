@@ -2,11 +2,11 @@ import { readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { GUIDE } from "../src/lib/guide";
-import { GUIDE_CHAPTERS, GUIDE_FAQ, GUIDE_OVERVIEW, SHOT_WIDTH, isPublicGuidePath } from "../src/lib/webGuide";
+import { GUIDE_CHAPTERS, GUIDE_FAQ, GUIDE_OVERVIEW, SHOT_WIDTH, isPublicGuidePath, stepParts, topicShots } from "../src/lib/webGuide";
 
 const imageDir = fileURLToPath(new URL("../public/guide-images/", import.meta.url));
 const topics = GUIDE_CHAPTERS.flatMap((chapter) => chapter.topics);
-const shots = topics.flatMap((topic) => topic.shots);
+const shots = topics.flatMap(topicShots);
 
 /** WebP 파일 머리에서 그림 크기를 읽는다 (VP8, VP8L, VP8X) */
 function webpSize(file: string): { width: number; height: number } {
@@ -48,7 +48,7 @@ describe("공개 사용 가이드 (/guide)", () => {
     for (const topic of topics) {
       expect(topic.title.trim()).not.toBe("");
       expect(topic.lead.trim()).not.toBe("");
-      for (const line of [...(topic.steps ?? []), ...(topic.notes ?? [])]) expect(line.trim(), topic.id).not.toBe("");
+      for (const line of [...(topic.steps ?? []).map((step) => stepParts(step).text), ...(topic.notes ?? [])]) expect(line.trim(), topic.id).not.toBe("");
     }
   });
 
@@ -58,14 +58,28 @@ describe("공개 사용 가이드 (/guide)", () => {
     for (const shot of shots) {
       expect(shot.alt.trim(), shot.file).not.toBe("");
       expect(shot.caption.trim(), shot.file).not.toBe("");
-      expect(webpSize(shot.file), shot.file).toEqual({ width: SHOT_WIDTH, height: shot.height });
+      expect(webpSize(shot.file), shot.file).toEqual({ width: shot.width ?? SHOT_WIDTH, height: shot.height });
     }
   });
 
   it("화면은 라이트 모드로 통일하고, 다크 모드 화면은 다크 모드 설명에만 쓴다", () => {
     for (const topic of topics) {
-      for (const shot of topic.shots) expect(shot.dark === true, shot.file).toBe(topic.id === "dark-mode");
+      for (const shot of topicShots(topic)) expect(shot.dark === true, shot.file).toBe(topic.id === "dark-mode");
     }
+  });
+
+  it("앱 화면은 폭 600px이고, 폭을 따로 적는 건 단계 아래 붙는 다른 사이트 캡처뿐이다(API Key 발급 6단계)", () => {
+    for (const topic of topics) {
+      for (const shot of topic.shots) expect(shot.width, shot.file).toBeUndefined();
+    }
+    const apiKey = topics.find((topic) => topic.id === "api-key")!;
+    expect(apiKey.steps!.map((step) => stepParts(step).shot?.file).filter(Boolean)).toEqual([
+      "nexon-menu.webp",
+      "nexon-register.webp",
+      "nexon-apps.webp",
+      "nexon-key.webp",
+      "api-key.webp",
+    ]);
   });
 
   it("자주 묻는 질문은 설정 탭 가이드의 질문을 모두 담는다", () => {

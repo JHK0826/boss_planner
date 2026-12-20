@@ -9,6 +9,7 @@ import {
   GUIDE_OVERVIEW,
   SHOT_WIDTH,
   guideImage,
+  stepParts,
   type GuideLink,
   type GuideShot,
   type GuideTopic,
@@ -130,8 +131,17 @@ function Topic({ topic, onZoom }: { topic: GuideTopic; onZoom: (shot: GuideShot)
         <p>{topic.lead}</p>
         {topic.steps && (
           <ol className="pg-steps">
-            {topic.steps.map((step) => (
-              <li key={step}>{step}</li>
+            {topic.steps.map(stepParts).map(({ text, shot }) => (
+              <li key={text}>
+                {text}
+                {shot && (
+                  // 앱 화면(폭을 적지 않은 그림)은 옆에 붙는 화면과 같은 크기로, 다른 사이트 캡처는 원래 크기까지
+                  <figure className={`pg-step-shot${shot.width ? "" : " app"}`}>
+                    <ShotButton shot={shot} onZoom={onZoom} />
+                    <figcaption>{shot.caption}</figcaption>
+                  </figure>
+                )}
+              </li>
             ))}
           </ol>
         )}
@@ -154,16 +164,7 @@ function Topic({ topic, onZoom }: { topic: GuideTopic; onZoom: (shot: GuideShot)
         <div className="pg-shots">
           {topic.shots.map((shot) => (
             <figure key={shot.file} className="pg-shot">
-              <button type="button" onClick={() => onZoom(shot)} aria-label={`크게 보기: ${shot.caption}`}>
-                <img
-                  src={guideImage(shot.file)}
-                  alt={shot.alt}
-                  width={SHOT_WIDTH}
-                  height={shot.height}
-                  loading="lazy"
-                  decoding="async"
-                />
-              </button>
+              <ShotButton shot={shot} onZoom={onZoom} />
               <figcaption>
                 {shot.dark && <span className="badge info">다크 모드</span>} {shot.caption}
               </figcaption>
@@ -172,6 +173,22 @@ function Topic({ topic, onZoom }: { topic: GuideTopic; onZoom: (shot: GuideShot)
         </div>
       )}
     </article>
+  );
+}
+
+/** 누르면 크게 보는 그림 */
+function ShotButton({ shot, onZoom }: { shot: GuideShot; onZoom: (shot: GuideShot) => void }) {
+  return (
+    <button type="button" onClick={() => onZoom(shot)} aria-label={`크게 보기: ${shot.caption}`}>
+      <img
+        src={guideImage(shot.file)}
+        alt={shot.alt}
+        width={shot.width ?? SHOT_WIDTH}
+        height={shot.height}
+        loading="lazy"
+        decoding="async"
+      />
+    </button>
   );
 }
 
@@ -211,7 +228,7 @@ function Faq({ item }: { item: GuideItem }) {
   );
 }
 
-/** 그림 크게 보기. 바깥이나 닫기를 누르거나 Esc로 닫는다. */
+/** 그림 크게 보기. 누르거나 닫기, Esc로 닫는다. */
 function Zoom({ shot, onClose }: { shot: GuideShot; onClose: () => void }) {
   const closeRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
@@ -228,7 +245,16 @@ function Zoom({ shot, onClose }: { shot: GuideShot; onClose: () => void }) {
   }, [onClose]);
   return (
     <div className="dialog-backdrop pg-zoom" role="dialog" aria-modal="true" aria-label={shot.caption} onClick={onClose}>
-      <img src={guideImage(shot.file)} alt={shot.alt} width={SHOT_WIDTH} height={shot.height} />
+      {/* 다른 사이트 캡처는 원래 크기로 두고 밀어서 보고, 앱 화면은 폭에 맞춰 위아래로 밀어서 본다 */}
+      <div className="pg-zoom-frame">
+        <img
+          className={shot.width ? "native" : undefined}
+          src={guideImage(shot.file)}
+          alt={shot.alt}
+          width={shot.width ?? SHOT_WIDTH}
+          height={shot.height}
+        />
+      </div>
       <p className="pg-zoom-caption">{shot.caption}</p>
       <button ref={closeRef} type="button" className="btn" onClick={onClose}>
         닫기

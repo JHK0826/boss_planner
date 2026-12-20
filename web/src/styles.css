@@ -243,6 +243,13 @@ a.btn, a.btn-outline, a.btn-text { text-decoration: none; }
 .pg-steps li { counter-increment: step; position: relative; padding-left: 34px; min-height: 24px; }
 .pg-steps li::before { content: counter(step); position: absolute; left: 0; top: -1px; }
 .pg-notes { margin: 0; padding-left: 20px; }
+/* 단계 아래 붙는 그림(다른 사이트 캡처 등): 원래 크기까지만 키우고 좁으면 줄인다 */
+.pg-step-shot { margin: 8px 0 4px; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.pg-step-shot button { display: block; max-width: 100%; padding: 0; border: 1px solid var(--surface-variant); border-radius: 10px;
+  overflow: hidden; background: #12151c; cursor: zoom-in; }
+.pg-step-shot img { display: block; max-width: 100%; height: auto; }
+.pg-step-shot.app button { width: 220px; border-radius: 14px; background: #fef7ff; }
+.pg-step-shot figcaption { font-size: 13px; color: var(--on-surface-variant); }
 .pg-notes li + li { margin-top: 6px; }
 .pg-shots { display: flex; gap: 12px; align-items: flex-start; }
 .pg-shot { margin: 0; flex: 1 1 0; min-width: 0; max-width: 240px; display: flex; flex-direction: column; gap: 6px; }
@@ -250,8 +257,10 @@ a.btn, a.btn-outline, a.btn-text { text-decoration: none; }
   background: #fef7ff; cursor: zoom-in; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08); }
 .pg-shot img { display: block; width: 100%; height: auto; }
 .pg-shot figcaption { font-size: 13px; color: var(--on-surface-variant); }
-.pg-zoom { flex-direction: column; gap: 10px; cursor: zoom-out; }
-.pg-zoom img { display: block; width: auto; height: auto; max-width: 100%; max-height: calc(100dvh - 140px); border-radius: 16px; }
+.pg-zoom { flex-direction: column; gap: 10px; cursor: zoom-out; background: rgba(0, 0, 0, 0.78); }
+.pg-zoom-frame { max-width: 100%; max-height: calc(100dvh - 140px); overflow: auto; overscroll-behavior: contain; border-radius: 16px; }
+.pg-zoom img { display: block; width: auto; height: auto; max-width: 100%; }
+.pg-zoom img.native { max-width: none; }
 .pg-zoom-caption { margin: 0; color: #fff; font-size: 14px; text-align: center; }
 .pg-footer { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--surface-variant); }
 /* 좁은 화면: 목차는 장 이름만 칩으로 */
