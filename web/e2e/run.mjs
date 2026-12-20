@@ -104,6 +104,21 @@ try {
   step("가입하면 API Key 등록 화면이 나온다");
   await shot(a, "01-api-key");
 
+  // '넥슨 API 키는 어떻게 등록하나요?'를 누르면 가이드의 API Key 발급 항목이 화면에 보이고, 뒤로 가면 등록 화면으로 돌아온다
+  await a.getByRole("link", { name: "넥슨 API 키는 어떻게 등록하나요?" }).click();
+  await a.waitForURL(/:5173\/guide#api-key$/);
+  await a.getByRole("heading", { name: "NEXON Open API Key 발급과 등록" }).waitFor();
+  assert.ok(
+    await a.evaluate(() => {
+      const top = document.getElementById("api-key")?.getBoundingClientRect().top ?? -1;
+      return top >= 0 && top < window.innerHeight / 2;
+    }),
+    "가이드의 API Key 항목으로 이동하지 않았다",
+  );
+  await a.goBack();
+  await a.getByRole("heading", { name: "NEXON Open API Key 등록" }).waitFor();
+  step("API Key 등록 화면의 '넥슨 API 키는 어떻게 등록하나요?'로 가이드의 발급 방법을 보고 돌아온다");
+
   const uidA = (await adminAuth.getUserByEmail("a@test.com")).uid;
   await seedApiKey(uidA, CHAR_A, "루시드짱", 285);
   await a.getByRole("heading", { name: "보스에 참여할 캐릭터 선택" }).waitFor();

@@ -101,6 +101,8 @@ h3 { font-size: 15px; margin: 4px 0 0; font-weight: 600; }
 .btn-text { background: transparent; color: var(--primary); padding: 10px 12px; }
 .btn:disabled, .btn-outline:disabled, .btn-text:disabled { opacity: 0.4; cursor: default; }
 .btn.full, .btn-outline.full { width: 100%; }
+/* 본문 줄 사이에 놓는 글자 버튼: 왼쪽 정렬하고 글자 시작을 본문과 맞춘다 */
+.btn-text.inline-link { align-self: flex-start; margin: -8px 0 0 -12px; }
 
 /* 입력 */
 .field { display: flex; flex-direction: column; gap: 4px; }
