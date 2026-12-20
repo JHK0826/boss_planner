@@ -68,6 +68,33 @@ try {
   // ---------- 파티장 A: 화면으로 가입 → (API Key 대신 넣기) → 캐릭터 선택 ----------
   const a = await newPhone();
   await a.goto("http://127.0.0.1:5173/");
+
+  // ---------- 로그인 없이 보는 공개 사용 가이드 (/guide) ----------
+  await a.getByRole("link", { name: "사용 가이드 보기" }).click();
+  await a.waitForURL(/:5173\/guide$/);
+  await a.getByRole("heading", { name: "사용 가이드", level: 1 }).waitFor();
+  for (const title of ["1. 시작하기", "2. 파티 만들기와 가입", "3. 매주 일정 맞추기", "4. 레이드와 정산", "5. 그 밖의 기능", "자주 묻는 질문"]) {
+    await a.getByRole("heading", { name: title, exact: true }).waitFor();
+  }
+  // 한눈에 보기의 단계를 누르면 그 주제로 가고, 그림은 실제 파일을 불러온다
+  await a.locator(".pg-overview").getByRole("link", { name: "분배금 정산" }).click();
+  await a.waitForURL(/#settle$/);
+  await a.waitForFunction(() => {
+    const images = [...document.querySelectorAll("#settle img")];
+    return images.length === 2 && images.every((image) => image.complete && image.naturalWidth === 600);
+  });
+  // 그림을 누르면 크게 보고, Esc로 닫는다
+  await a.getByRole("button", { name: "크게 보기: 판매자의 분배금 등록" }).click();
+  await a.getByRole("dialog", { name: "판매자의 분배금 등록" }).waitFor();
+  await a.keyboard.press("Escape");
+  await a.getByRole("dialog", { name: "판매자의 분배금 등록" }).waitFor({ state: "detached" });
+  // 자주 묻는 질문은 설정 탭 가이드와 같은 내용을 접었다 편다
+  await a.getByText("추천 시간이 안 나와요").click();
+  await a.getByText("파티원 전원이 불가 시간을 제출해야 추천이 나옵니다", { exact: false }).waitFor();
+  await a.getByRole("link", { name: "웹앱 열기" }).first().click();
+  await a.getByRole("button", { name: "처음이신가요? 회원가입" }).waitFor();
+  step("로그인 화면의 '사용 가이드 보기'로 로그인 없이 가이드를 보고(목차 이동, 그림, 크게 보기, 자주 묻는 질문) 웹앱으로 돌아온다");
+
   await a.getByRole("button", { name: "처음이신가요? 회원가입" }).click();
   await a.getByLabel("닉네임 (파티원에게 보이는 이름)").fill("파티장");
   await a.getByLabel("이메일").fill("a@test.com");
@@ -231,11 +258,18 @@ try {
   await a.getByText("추천 시간이 안 나와요").click();
   await faqBody.waitFor();
   await shot(a, "06b-guide");
+  // 로그인한 상태에서도 자세한 가이드(/guide)로 갔다가 돌아올 수 있다
+  await a.getByRole("link", { name: "화면과 함께 보는 자세한 가이드", exact: false }).click();
+  await a.waitForURL(/:5173\/guide$/);
+  await a.getByRole("heading", { name: "1. 시작하기", exact: true }).waitFor();
+  await a.goBack();
+  await a.waitForURL(/\/settings\/guide$/);
+  await a.getByRole("heading", { name: "기본 사용 흐름" }).waitFor();
   await a.getByRole("button", { name: "← 설정" }).click();
   await a.getByRole("heading", { name: "설정" }).waitFor();
   await a.getByRole("link", { name: "파티" }).click();
   await a.getByText("할 일 · 불가 시간 입력").waitFor();
-  step("설정 탭의 사용 가이드: 세 묶음이 보이고, 항목을 누르면 펴지고, 설정으로 돌아간다");
+  step("설정 탭의 사용 가이드: 세 묶음이 보이고, 항목을 누르면 펴지고, 자세한 가이드에 다녀오고, 설정으로 돌아간다");
 
   // ---------- 불가 시간 제출 (고정 불가 시간으로 미리 채워짐) ----------
   await a.getByText("스우팟").click();

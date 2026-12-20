@@ -9,7 +9,7 @@
 
 파티를 한 번 등록해 두면, 파티원이 매주 할 일은 **불가능한 시간 체크와 투표**뿐입니다.
 
-Android는 [릴리스 페이지](https://github.com/JHK0826/boss_planner/releases/latest)에서 최신 APK를 받아 설치하고, 아이폰·PC는 웹앱을 씁니다([앱 설치](#앱-설치-파티원)). 두 앱은 같은 계정·파티·일정을 써서 함께 쓸 수 있습니다. 버전별 변경 내용은 [CHANGELOG.md](CHANGELOG.md)에 있습니다.
+Android는 [릴리스 페이지](https://github.com/JHK0826/boss_planner/releases/latest)에서 최신 APK를 받아 설치하고, 아이폰·PC는 웹앱을 씁니다([앱 설치](#앱-설치-파티원)). 두 앱은 같은 계정·파티·일정을 써서 함께 쓸 수 있습니다. 쓰는 방법은 실제 화면과 함께 [사용 가이드](https://bossplanner.web.app/guide)(로그인 없이 볼 수 있음)에 정리해 두었습니다. 버전별 변경 내용은 [CHANGELOG.md](CHANGELOG.md)에 있습니다.
 
 ---
 
@@ -631,6 +631,7 @@ inviteCodes/{code}               초대 코드 → 파티 ID  ← 앱 접근 차
 | 0.11.1 | 내 캐릭터 탭 스케줄러: 서버 캐시 1시간, 캐릭터 동시 조회, 기기에 저장해 바로 보여 줌. 정리 작업 읽기 줄이기 |
 | 0.11.2 | 20분 레이드 이어 돌기: 다른 레이드 바로 뒤·앞을 10분 단위 시각(예: 21:20)에 잡음 |
 | 0.12.0 | 다른 파티에 낸 불가 시간을 나중에 열리는 파티 일정에 자동 제출 (다음 주 미리 조율) |
+| 0.13.0 | 실제 화면과 함께 보는 공개 사용 가이드 웹 페이지 (`/guide`, 로그인 없이 봄) |
 
 **확인한 것**
 
@@ -769,6 +770,7 @@ web/                    웹앱 (아이폰·PC용 PWA, React + TypeScript + Vite)
   src/screens/          화면 (party/는 파티 화면의 탭)
   src/ui/               공통 화면 요소 (시간표 격자, 보스 칩, 대화상자 등)
   src/assets/bosses/    보스 이미지 (<slug>.webp)
+  src/lib/webGuide.ts   공개 사용 가이드(/guide) 내용. 그림은 public/guide-images/ (E2E 흐름에서 찍은 라이트 모드 화면)
   src/sw.ts             서비스 워커 (오프라인 캐시, 웹 푸시)
   test/                 단위 테스트
   e2e/                  에뮬레이터 + 브라우저 E2E 테스트
