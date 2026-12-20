@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import * as api from "../data/api";
 import { useToast } from "../ui/common";
 
@@ -36,6 +36,10 @@ export function ApiKeyScreen({ editing = false }: { editing?: boolean }) {
       <p className="muted">
         openapi.nexon.com에서 메이플스토리 API Key를 발급받아 붙여넣어 주세요. 키는 서버에만 저장되고 이 기기에는 남지 않습니다.
       </p>
+      {/* 발급 순서는 공개 가이드에 화면과 함께 있다. 로그인 없이 열리고, 뒤로 가기로 이 화면에 돌아온다 */}
+      <Link className="btn-text inline-link" to="/guide#api-key">
+        넥슨 API 키는 어떻게 등록하나요?
+      </Link>
       <div className="field">
         <label htmlFor="apikey">API Key</label>
         <input
